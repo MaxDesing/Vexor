@@ -8,7 +8,7 @@
   <meta property="og:url" content="https://maxdesing.github.io/Vexor/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_EC">
-  <meta property="og:image" content="https://maxdesing.github.io/Vexor/vexor-preview.jpg">
+  <meta property="og:image" content="https://maxdesing.github.io/Vexor/vexor-preview-2.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -292,6 +292,16 @@ body{overflow-x:clip}
   .js [data-reveal],.js .hero-in,.js .hero-img-in{opacity:1!important;transform:none!important;filter:none!important}
 }
 </style>
+<style id="vexor-intro">
+.intro .hero-in{animation:none;opacity:0;transform:none;filter:none}
+.intro .hero-in.d1,.intro.done .hero-in{opacity:1}
+.intro #inicio img.hero-img-in{animation:none!important;opacity:0}
+.intro.done #inicio img.hero-img-in{opacity:1}
+.intro .hero-in.d1{position:relative;z-index:5}
+.intro .ch{display:inline-block;opacity:0;white-space:pre}
+</style>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash)document.documentElement.classList.add('intro');
+setTimeout(function(){var h=document.documentElement;if(!h.dataset.intro)h.classList.add('done')},4000)</script>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-screen flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
@@ -962,6 +972,57 @@ body{overflow-x:clip}
   if(t) t.addEventListener('click',function(){
     var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({top:0,behavior:rm?'auto':'smooth'});
+  });
+})();
+</script>
+<script id="vexor-intro-js">
+(function(){
+  var h=document.documentElement,t=document.querySelector('#inicio .hero-in.d1');
+  if(!h.classList.contains('intro'))return;
+  if(!t||!t.animate||scrollY>80){h.classList.add('done');return}
+  var ease='cubic-bezier(.16,1,.3,1)';
+  var fonts=document.fonts?document.fonts.ready:Promise.resolve();
+  Promise.race([fonts,new Promise(function(r){setTimeout(r,900)})]).then(function(){
+    if(h.classList.contains('done'))return;
+    h.dataset.intro='1';
+    var original=t.innerHTML,letters=[];
+    [].forEach.call(t.children,function(word){
+      word.classList.remove('text-shimmer');
+      var txt=word.textContent;word.textContent='';
+      txt.split('').forEach(function(c){
+        var e=document.createElement('span');e.className='ch';e.textContent=c;
+        word.appendChild(e);letters.push(e);
+      });
+    });
+    var b=t.getBoundingClientRect(),s=document.getElementById('inicio').getBoundingClientRect();
+    var a=letters[0].getBoundingClientRect(),z=letters[letters.length-1].getBoundingClientRect();
+    var scale=Math.max(1,Math.min(1.35,(s.width-32)/(z.right-a.left)));
+    var dx=s.left+s.width/2-(b.left+b.width/2);
+    var dy=(Math.max(s.top,0)+Math.min(s.bottom,innerHeight))/2-(b.top+b.height/2);
+    var center='translate('+dx+'px,'+dy+'px) scale('+scale+')';
+    letters.forEach(function(e,i){
+      e.animate([{opacity:0,transform:'translateY(.5em) scale(1.6)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0)'}],
+        {duration:380,delay:i*75,easing:ease,fill:'forwards'});
+    });
+    var formed=letters.length*75+650;
+    var move=t.animate([{transform:center},{transform:'none'}],{duration:950,delay:formed,easing:'cubic-bezier(.76,0,.24,1)',fill:'both'});
+    function enter(el,from,delay,dur){
+      if(el)el.animate([{opacity:0,transform:from,filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0)'}],
+        {duration:dur||800,delay:delay,easing:ease,fill:'forwards'});
+    }
+    var at=formed+600;
+    document.querySelectorAll('#inicio img.hero-img-in').forEach(function(i){enter(i,'translateX(45%) scale(.94)',at,1300)});
+    ['.d2','.d3','.d4'].forEach(function(c,i){enter(document.querySelector('#inicio .hero-in'+c),'translateX(-60px)',at+250+i*160)});
+    var total=Math.max(at+1300,at+1370);
+    move.ready.then(function(){
+      setTimeout(function(){
+        h.classList.add('done');
+        document.querySelectorAll('#inicio .hero-in,#inicio img.hero-img-in').forEach(function(el){
+          el.getAnimations().forEach(function(n){if(!window.CSSAnimation||!(n instanceof CSSAnimation))n.cancel()});
+        });
+        t.innerHTML=original;
+      },total+50);
+    });
   });
 })();
 </script>
