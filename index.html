@@ -195,6 +195,11 @@ body{overflow-x:clip}
 .intro.done #inicio img.hero-img-in{opacity:1}
 .intro .hero-in.d1{position:relative;z-index:5}
 .intro:not(.done):not([data-intro]) .hero-in.d1{opacity:0}
+.intro #site-header{animation:none}
+.intro:not(.done) #site-header{opacity:0;pointer-events:none}
+.intro #inicio{margin-top:calc(-1 * var(--nav,73px));padding-top:calc(80px + var(--nav,73px))}
+.intro #inicio .float-y{height:calc(100% - var(--nav,73px))}
+@media(min-width:768px){.intro #inicio{padding-top:calc(96px + var(--nav,73px));min-height:calc(760px + var(--nav,73px))}}
 .intro .ch{display:inline-block;opacity:0;white-space:pre}
 </style>
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash)document.documentElement.classList.add('intro');
@@ -904,6 +909,9 @@ setTimeout(function(){var h=document.documentElement;if(!h.dataset.intro)h.class
 (function(){
   var h=document.documentElement,t=document.querySelector('#inicio .hero-in.d1');
   if(!h.classList.contains('intro'))return;
+  var hd=document.getElementById('site-header');
+  function navH(){h.style.setProperty('--nav',hd.offsetHeight+'px')}
+  navH();addEventListener('resize',navH);
   if(!t||!t.animate||scrollY>80){h.classList.add('done');return}
   var ease='cubic-bezier(.16,1,.3,1)';
   var fonts=document.fonts?document.fonts.ready:Promise.resolve();
@@ -938,6 +946,8 @@ setTimeout(function(){var h=document.documentElement;if(!h.dataset.intro)h.class
     var at=formed+600;
     document.querySelectorAll('#inicio img.hero-img-in').forEach(function(i){enter(i,'translateX(45%) scale(.94)',at,1300)});
     ['.d2','.d3','.d4'].forEach(function(c,i){enter(document.querySelector('#inicio .hero-in'+c),'translateX(-60px)',at+250+i*160)});
+    var nav=document.getElementById('site-header');
+    enter(nav,'translateY(-100%)',at,900);
     var total=Math.max(at+1300,at+1370);
     move.ready.then(function(){
       setTimeout(function(){
@@ -945,6 +955,7 @@ setTimeout(function(){var h=document.documentElement;if(!h.dataset.intro)h.class
         document.querySelectorAll('#inicio .hero-in,#inicio img.hero-img-in').forEach(function(el){
           el.getAnimations().forEach(function(n){if(!window.CSSAnimation||!(n instanceof CSSAnimation))n.cancel()});
         });
+        nav.getAnimations().forEach(function(n){n.cancel()});
         t.innerHTML=original;
       },total+50);
     });
